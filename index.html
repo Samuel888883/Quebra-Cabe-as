@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Jogo de Quebra-Cabeça</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            width: 900px;
+            max-width: 100%;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        h1 {
+            color: #222;
+            margin-bottom: 10px;
+        }
+
+        .instrucao {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .placar {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+
+        .jogo {
+            display: flex;
+            justify-content: space-around;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .area {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .area h2 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        /* Área das peças */
+        .pecas {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 20px;
+            background: #f1f1f1;
+            border-radius: 15px;
+            min-height: 330px;
+        }
+
+        /* Peças */
+        .peca {
+            height: 130px;
+            border-radius: 10px;
+            cursor: grab;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            user-select: none;
+            transition: 0.2s;
+        }
+
+        .peca:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+
+        .peca.arrastando {
+            opacity: 0.5;
+        }
+
+        #peca1 {
+            background: #e74c3c;
+        }
+
+        #peca2 {
+            background: #3498db;
+        }
+
+        #peca3 {
+            background: #2ecc71;
+        }
+
+        #peca4 {
+            background: #f39c12;
+        }
+
+        /* Tabuleiro */
+        .tabuleiro {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 20px;
+            background: #eee;
+            border-radius: 15px;
+            min-height: 330px;
+        }
+
+        .espaco {
+            height: 130px;
+            border: 3px dashed #aaa;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #999;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .espaco.hover {
+            background: #dff6ff;
+            border-color: #3498db;
+        }
+
+        .espaco.correto {
+            border: 3px solid #2ecc71;
+            background: #e8ffe8;
+        }
+
+        .espaco.incorreto {
+            animation: erro 0.3s;
+        }
+
+        @keyframes erro {
+            0% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-8px);
+            }
+
+            50% {
+                transform: translateX(8px);
+            }
+
+            75% {
+                transform: translateX(-8px);
+            }
+
+            100% {
+                transform: translateX(0);
+            }
+        }
+
+        .mensagem {
+            margin-top: 25px;
+            font-size: 20px;
+            font-weight: bold;
+            min-height: 30px;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background: #3498db;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #217dbb;
+        }
+
+        /* Responsividade */
+        @media (max-width: 700px) {
+            .jogo {
+                flex-direction: column;
+            }
+
+            .pecas,
+            .tabuleiro {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>🧩 Quebra-Cabeça</h1>
+
+        <p class="instrucao">
+            Arraste cada peça para o espaço correspondente.
+        </p>
+
+        <div class="placar">
+            <span>Acertos: <span id="acertos">0</span></span>
+            <span>Tentativas: <span id="tentativas">0</span></span>
+        </div>
+
+        <div class="jogo">
+
+            <!-- PEÇAS -->
+            <div class="area">
+
+                <h2>Peças</h2>
+
+                <div class="pecas">
+
+                    <div
+                        class="peca"
+                        id="peca1"
+                        draggable="true"
+                        data-peca="1">
+                        🔴 Peça 1
+                    </div>
+
+                    <div
+                        class="peca"
+                        id="peca2"
+                        draggable="true"
+                        data-peca="2">
+                        🔵 Peça 2
+                    </div>
+
+                    <div
+                        class="peca"
+                        id="peca3"
+                        draggable="true"
+                        data-peca="3">
+                        🟢 Peça 3
+                    </div>
+
+                    <div
+                        class="peca"
+                        id="peca4"
+                        draggable="true"
+                        data-peca="4">
+                        🟠 Peça 4
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- TABULEIRO -->
+            <div class="area">
+
+                <h2>Tabuleiro</h2>
+
+                <div class="tabuleiro">
+
+                    <div
+                        class="espaco"
+                        data-resposta="1">
+                        Solte a Peça 1
+                    </div>
+
+                    <div
+                        class="espaco"
+                        data-resposta="2">
+                        Solte a Peça 2
+                    </div>
+
+                    <div
+                        class="espaco"
+                        data-resposta="3">
+                        Solte a Peça 3
+                    </div>
+
+                    <div
+                        class="espaco"
+                        data-resposta="4">
+                        Solte a Peça 4
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="mensagem" id="mensagem"></div>
+
+        <button onclick="reiniciarJogo()">
+            🔄 Reiniciar Jogo
+        </button>
+
+    </div>
+
+    <script>
+
+        // Guarda a peça que está sendo arrastada
+        let pecaArrastada = null;
+
+        // Contadores
+        let acertos = 0;
+        let tentativas = 0;
+
+
+        // Seleciona todas as peças
+        const pecas = document.querySelectorAll(".peca");
+
+        // Seleciona todos os espaços
+        const espacos = document.querySelectorAll(".espaco");
+
+
+        // ==============================
+        // DRAG START
+        // ==============================
+
+        pecas.forEach(peca => {
+
+            peca.addEventListener("dragstart", function(event) {
+
+                pecaArrastada = this;
+
+                // Adiciona uma classe visual
+                this.classList.add("arrastando");
+
+                // Guarda o ID da peça
+                event.dataTransfer.setData(
+                    "text/plain",
+                    this.dataset.peca
+                );
+            });
+
+
+            // Quando termina de arrastar
+            peca.addEventListener("dragend", function() {
+
+                this.classList.remove("arrastando");
+
+            });
+
+        });
+
+
+        // ==============================
+        // DRAG OVER
+        // ==============================
+
+        espacos.forEach(espaco => {
+
+            espaco.addEventListener("dragover", function(event) {
+
+                // Permite que o elemento receba o drop
+                event.preventDefault();
+
+                this.classList.add("hover");
+
+            });
+
+
+            // Remove o efeito visual
+            espaco.addEventListener("dragleave", function() {
+
+                this.classList.remove("hover");
+
+            });
+
+
+            // ==============================
+            // DROP
+            // ==============================
+
+            espaco.addEventListener("drop", function(event) {
+
+                event.preventDefault();
+
+                this.classList.remove("hover");
+
+                // Recupera o número da peça
+                const numeroPeca =
+                    event.dataTransfer.getData("text/plain");
+
+                // Recupera a resposta correta
+                const respostaCorreta =
+                    this.dataset.resposta;
+
+
+                // Aumenta o número de tentativas
+                tentativas++;
+
+                document.getElementById("tentativas").textContent =
+                    tentativas;
+
+
+                // Verifica se está correto
+                if (numeroPeca === respostaCorreta) {
+
+                    // Coloca a peça no espaço
+                    this.appendChild(pecaArrastada);
+
+                    // Desativa o arraste
+                    pecaArrastada.draggable = false;
+
+                    // Marca como correto
+                    this.classList.add("correto");
+
+                    // Atualiza acertos
+                    acertos++;
+
+                    document.getElementById("acertos").textContent =
+                        acertos;
+
+                    mostrarMensagem(
+                        "✅ Muito bem! Você acertou!",
+                        "green"
+                    );
+
+
+                    // Verifica se terminou
+                    if (acertos === 4) {
+
+                        mostrarMensagem(
+                            "🎉 Parabéns! Você completou o quebra-cabeça!",
+                            "green"
+                        );
+
+                    }
+
+                } else {
+
+                    // Resposta errada
+                    this.classList.add("incorreto");
+
+                    setTimeout(() => {
+
+                        this.classList.remove("incorreto");
+
+                    }, 300);
+
+
+                    mostrarMensagem(
+                        "❌ Lugar errado! Tente novamente.",
+                        "red"
+                    );
+
+                }
+
+            });
+
+        });
+
+
+        // ==============================
+        // MENSAGEM
+        // ==============================
+
+        function mostrarMensagem(texto, cor) {
+
+            const mensagem =
+                document.getElementById("mensagem");
+
+            mensagem.textContent = texto;
+            mensagem.style.color = cor;
+
+        }
+
+
+        // ==============================
+        // REINICIAR JOGO
+        // ==============================
+
+        function reiniciarJogo() {
+
+            location.reload();
+
+        }
+
+    </script>
+
+</body>
+</html>
